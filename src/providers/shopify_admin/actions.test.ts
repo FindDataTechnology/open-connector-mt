@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-
 import { shopifyAdminActions } from "./actions.ts";
 import { shopifyAdminActionHandlers } from "./runtime.ts";
 
@@ -29,9 +28,7 @@ describe("shopify_admin action surface", () => {
   });
 
   it("keeps action ids namespaced with the service", () => {
-    const bad = shopifyAdminActions
-      .map((action) => action.id)
-      .filter((id) => !id.startsWith("shopify_admin."));
+    const bad = shopifyAdminActions.map((action) => action.id).filter((id) => !id.startsWith("shopify_admin."));
     expect(bad).toEqual([]);
   });
 
@@ -39,8 +36,7 @@ describe("shopify_admin action surface", () => {
     const problems = shopifyAdminActions
       .filter(
         (action) =>
-          action.description.trim().length === 0 ||
-          !["read", "write", "destructive"].includes(action.operationType),
+          action.description.trim().length === 0 || !["read", "write", "destructive"].includes(action.operationType),
       )
       .map((action) => `${action.name}:${action.operationType}`);
     expect(problems).toEqual([]);
@@ -77,14 +73,25 @@ describe("shopify_admin action surface", () => {
    * (`actions.ts#list_orders` 等) 指向本文件；那边只能验「符号出现在文件里」，
    * 验不了「这个动作真的注册进了目录并可执行」。两侧各守一半。
    */
+  /**
+   * Protected Customer Data: the order reads must not select approval-gated
+   * fields unless the caller opts in. Shopify rejects the whole query with
+   * ACCESS_DENIED for an app without approval (2026-11-30 live run on
+   * finddata-recon-poc), which makes the reconcile lane unusable.
+   */
+  it("defaults order reads to the no-PII query and opts in explicitly", () => {
+    for (const name of ["list_orders", "get_order"]) {
+      const action = shopifyAdminActions.find((item) => item.name === name);
+      expect(action).toBeDefined();
+      const props = (action!.inputSchema as { properties?: Record<string, unknown> }).properties ?? {};
+      const opt = props.includeCustomerDetails as { default?: unknown } | undefined;
+      expect(opt, `${name} must expose includeCustomerDetails`).toBeDefined();
+      expect(opt!.default).toBe(false);
+    }
+  });
+
   it("keeps the actions cited by the e-commerce capability matrix", () => {
-    const cited = [
-      "list_orders",
-      "get_order",
-      "list_inventory_items",
-      "get_inventory_item",
-      "list_payouts",
-    ];
+    const cited = ["list_orders", "get_order", "list_inventory_items", "get_inventory_item", "list_payouts"];
     expect(cited.filter((name) => !declared.includes(name))).toEqual([]);
     expect(cited.filter((name) => !handled.includes(name))).toEqual([]);
   });
@@ -187,10 +194,7 @@ describe("shopify_admin list_payouts executor", () => {
   });
 
   it("surfaces an upstream auth failure as a provider request error", async () => {
-    const { context } = contextWith(
-      { errors: [{ message: "Invalid API key or access token" }] },
-      401,
-    );
+    const { context } = contextWith({ errors: [{ message: "Invalid API key or access token" }] }, 401);
     await expect(shopifyAdminActionHandlers.list_payouts({}, context)).rejects.toMatchObject({
       status: 401,
     });

@@ -225,6 +225,64 @@ const getOrderQuery = `query ShopifyAdminGetOrder($id: ID!) {
     }
   }
 }`;
+// Protected Customer Data is an approval gate Shopify enforces per app, per field:
+// an app granted only Level 1 (no email/phone/address) gets ACCESS_DENIED on the
+// whole query when any of those fields is selected, so a single list_orders that
+// always asks for email/phone/displayName is unusable for such an app. The
+// reconcile/ledger lanes only need amounts, statuses and line counts, so they
+// select the no-PII variant; callers that hold the approval opt in to the full
+// query with `includeCustomerDetails: true`.
+const listOrdersNoPiiQuery = `query ShopifyAdminListOrdersNoPii($first: Int, $after: String, $query: String) {
+  orders(first: $first, after: $after, query: $query) {
+    edges {
+      cursor
+      node {
+        id
+        name
+        displayFinancialStatus
+        displayFulfillmentStatus
+        currencyCode
+        createdAt
+        updatedAt
+        customer {
+          id
+        }
+        currentTotalPriceSet {
+          shopMoney {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}`;
+const getOrderNoPiiQuery = `query ShopifyAdminGetOrderNoPii($id: ID!) {
+  order(id: $id) {
+    id
+    name
+    displayFinancialStatus
+    displayFulfillmentStatus
+    currencyCode
+    createdAt
+    updatedAt
+    customer {
+      id
+    }
+    currentTotalPriceSet {
+      shopMoney {
+        amount
+        currencyCode
+      }
+    }
+  }
+}`;
 const listCustomersQuery = `query ShopifyAdminListCustomers($first: Int, $after: String, $query: String) {
   customers(first: $first, after: $after, query: $query) {
     edges {
@@ -720,7 +778,7 @@ export const shopifyAdminActionHandlers: ProviderActionHandlers<"shopify_admin",
   },
   async list_orders(input, context) {
     const payload = await requestShopifyAdminGraphQL(context, {
-      query: listOrdersQuery,
+      query: input.includeCustomerDetails === true ? listOrdersQuery : listOrdersNoPiiQuery,
       variables: connectionVariables(input),
     });
     const orders = readObject(readObject(payload.data, "data").orders, "orders");
@@ -731,7 +789,7 @@ export const shopifyAdminActionHandlers: ProviderActionHandlers<"shopify_admin",
   },
   async get_order(input, context) {
     const payload = await requestShopifyAdminGraphQL(context, {
-      query: getOrderQuery,
+      query: input.includeCustomerDetails === true ? getOrderQuery : getOrderNoPiiQuery,
       variables: { id: input.id },
     });
     const order = readNullableObject(readObject(payload.data, "data").order, "order");

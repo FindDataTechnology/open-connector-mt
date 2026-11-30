@@ -652,6 +652,15 @@ const payout = s.requiredObject("A normalized Shopify Payments payout.", {
   raw: rawObject,
 });
 
+// Protected Customer Data: email/phone/customer display name are approval-gated
+// per field. Default false keeps list_orders/get_order usable for Level 1 apps;
+// set true only when the app is approved for those fields.
+const includeCustomerDetails = s.boolean({
+  description:
+    "Whether to select Protected Customer Data fields (order email/phone, customer display name). Shopify denies the whole query when the app lacks approval for them, so this defaults to false.",
+  default: false,
+});
+
 const connectionInput = s.actionInput(
   {
     first,
@@ -796,7 +805,16 @@ export const shopifyAdminActions: ActionDefinition[] = [
     "list_orders",
     "read",
     "List Shopify orders with optional search query and cursor pagination.",
-    connectionInput,
+    s.actionInput(
+      {
+        first,
+        after: cursor,
+        query,
+        includeCustomerDetails,
+      },
+      [],
+      "Shopify order connection arguments.",
+    ),
     s.actionOutput(
       {
         orders: s.array(order, { description: "Orders returned by Shopify." }),
@@ -809,7 +827,7 @@ export const shopifyAdminActions: ActionDefinition[] = [
     "get_order",
     "read",
     "Retrieve one Shopify order by GraphQL global ID.",
-    s.actionInput({ id: gid }, ["id"], "The Shopify order lookup input."),
+    s.actionInput({ id: gid, includeCustomerDetails }, ["id"], "The Shopify order lookup input."),
     s.actionOutput({ order: s.nullable(orderDetail) }, "The normalized Shopify order response."),
   ),
   action(
