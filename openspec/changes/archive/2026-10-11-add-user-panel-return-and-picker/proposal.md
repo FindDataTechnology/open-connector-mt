@@ -38,11 +38,11 @@ revamp-user-panel 把 `/me` 修成了独立壳层，但留下两个走不通的�
 
 ## 上游文件触碰（upstream-touched）
 
-| 文件 | 性质 | 必要性 |
-| --- | --- | --- |
-| `web/src/ui.tsx` | 上游文件，fork 已改（`UserPanelShell` 即在此） | admin 探测 + 回程链接 + 选择器挂载的最小落点，继续集中于此 |
-| `web/src/style.css` | 上游文件，fork 已追加段落 | 选择器弹层样式为纯追加，不动上游规则 |
-| `web/src/locales/*.json` | 上游文件，fork 已追加键 | 新文案键为纯追加（六语言全配） |
+| 文件                     | 性质                                           | 必要性                                                     |
+| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------- |
+| `web/src/ui.tsx`         | 上游文件，fork 已改（`UserPanelShell` 即在此） | admin 探测 + 回程链接 + 选择器挂载的最小落点，继续集中于此 |
+| `web/src/style.css`      | 上游文件，fork 已追加段落                      | 选择器弹层样式为纯追加，不动上游规则                       |
+| `web/src/locales/*.json` | 上游文件，fork 已追加键                        | 新文案键为纯追加（六语言全配）                             |
 
 fork 专有文件（`web/src/user/user-page.tsx`、`web/src/user/tenant-api.ts`）承载表单与选择器逻辑。**不触碰** `src/**`（后端）、`src/providers/**`、迁移。
 

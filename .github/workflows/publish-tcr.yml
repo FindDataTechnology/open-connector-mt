@@ -56,4 +56,3 @@ jobs:
             hkccr.ccs.tencentyun.com/yizuo/open-connector-mt:main
           cache-from: type=gha
           cache-to: type=gha,mode=max
-

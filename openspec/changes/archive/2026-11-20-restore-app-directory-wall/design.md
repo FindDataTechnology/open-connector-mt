@@ -9,6 +9,7 @@
    └── da58a1d8  04:24  范围令牌铸造：**从 9359fee0 切**，user-page.tsx 也改了（PAT 范围摘要）
                         …同一天晚些时候进 main
 ```
+
 `git merge-base --is-ancestor d18813c3 da58a1d8` → 否；反向同样为否。两条平行线合并时，`user-page.tsx`
 的冲突以 `da58a1d8` 那版为准，目录墙的挂载（含 `requestedService` 下发与 `formRef` 滚动）整段消失；
 `connector-catalog.tsx` 是**新文件**，没有冲突，完整落地。于是「组件在、测试在、入口不在」。
@@ -29,6 +30,7 @@
  ├ TestRunCard
  └ RunsCard
 ```
+
 理由：`CatalogCard` 的点击结果就是「让 `ConnectionsCard` 的表单就位」，从上面点、往下面滚是单向的；
 反过来（表单在上、墙在下）点完要往回滚，读起来像两个不相干的块。
 
@@ -48,6 +50,7 @@ const [requestedService, setRequestedService] = useState(null);
 // 二者都汇到 ConnectionsCard 的同一个 effect：
 //   命中 pickable → 预填 service/authType + scrollIntoView + 聚焦首个输入 → onServiceApplied()
 ```
+
 - 命中判定复用 `configurableProviders()`（与选择器同一份过滤）：`?add=` 指向仅 no_auth 的 provider
   时**查不到**，于是不预填——正是规格要求的「不改变页面」。
 - 深链只预填，不提交：`ConnectionsCard.create()` 仍由用户点击触发。这是权限边界，不是交互偏好。
@@ -70,6 +73,7 @@ export type ProviderOption = {
   categories?: string[];
 };
 ```
+
 `ui.tsx`（**上游文件，不改**）已经在 `:402-405` 产出 `iconUrl/homepageUrl/categories` 并断言类型为
 `ProviderOption[]`——它只需要这个类型被导出。`connector-catalog.tsx:191` 读 `provider.categories`，
 也只需要该字段在类型里。故本项**零上游改动**。
@@ -80,6 +84,7 @@ export type ProviderOption = {
 ## D4 文案改什么、不改什么
 
 改 `web/src/locales/{zh-CN,zh-TW,en,ja,ru,fr}.json` 里的两个键（**上游既有文件，只改值**）：
+
 - `userPanel.stepMint`
 - `userPanel.patHint`
 
@@ -91,13 +96,13 @@ cross-mint，手动粘贴是回退。改后两处都先讲免粘贴、再讲回�
 
 ## D5 哪些文件被触碰
 
-| 文件 | 归属 | 动作 |
-|---|---|---|
-| `web/src/user/user-page.tsx` | fork 新文件（`e7ec896f` 引入） | 挂载 `CatalogCard`、`ProviderOption` 导出 + `categories`、`requestedService` 通路、`?add=` 解析 |
-| `web/src/user/connector-catalog.tsx` | fork 新文件（`d18813c3`） | 不改（已被 `d18813c3` 的落盘内容覆盖目录墙全部行为） |
-| `web/src/user/connector-catalog.test.tsx` | fork 新文件 | 追加挂载断言（现只测纯函数与 `CatalogCard` 本体，不测挂载） |
-| `web/src/locales/*.json` ×6 | 上游既有文件 | 仅改 `userPanel.stepMint` / `userPanel.patHint` 两个值 |
-| `web/src/ui.tsx` | 上游既有文件 | **不改** |
+| 文件                                      | 归属                           | 动作                                                                                            |
+| ----------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `web/src/user/user-page.tsx`              | fork 新文件（`e7ec896f` 引入） | 挂载 `CatalogCard`、`ProviderOption` 导出 + `categories`、`requestedService` 通路、`?add=` 解析 |
+| `web/src/user/connector-catalog.tsx`      | fork 新文件（`d18813c3`）      | 不改（已被 `d18813c3` 的落盘内容覆盖目录墙全部行为）                                            |
+| `web/src/user/connector-catalog.test.tsx` | fork 新文件                    | 追加挂载断言（现只测纯函数与 `CatalogCard` 本体，不测挂载）                                     |
+| `web/src/locales/*.json` ×6               | 上游既有文件                   | 仅改 `userPanel.stepMint` / `userPanel.patHint` 两个值                                          |
+| `web/src/ui.tsx`                          | 上游既有文件                   | **不改**                                                                                        |
 
 无 schema 变更，无迁移。
 

@@ -26,8 +26,6 @@ import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { compress } from "hono/compress";
 import { ConnectionError, defaultConnectionName } from "../connection-service.ts";
-import { describeCatalogReadConfig, readCatalogReadConfig } from "./catalog-read-config.ts";
-import { registerCatalogRoutes } from "./catalog-routes.ts";
 import { ActionPolicyService, emptyPolicyRules } from "../core/action-policy.ts";
 import { DEFAULT_ACTION_SEARCH_LIMIT, createActionSearchIndexProvider, searchActions } from "../core/action-search.ts";
 import {
@@ -74,6 +72,8 @@ import {
   writeRuntimeSuccess,
 } from "./api/runtime-api.ts";
 import { renderSaasCompletionPage } from "./api/saas-completion-page.ts";
+import { describeCatalogReadConfig, readCatalogReadConfig } from "./catalog-read-config.ts";
+import { registerCatalogRoutes } from "./catalog-routes.ts";
 import { TransitFileError } from "./files/transit-file-store.ts";
 import { ProxyRunner } from "./proxy/proxy-runner.ts";
 import { decodeRunLogCursor } from "./storage/runtime-store.ts";

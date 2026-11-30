@@ -1,6 +1,7 @@
 # multi-tenancy Specification
 
 ## Purpose
+
 租户模型与存储隔离：每个用户身份拥有一个租户，其连接、OAuth 状态与令牌在数据层按租户隔离；`TENANCY=off` 时与上游单租户行为字节级兼容。
 
 ## Requirements

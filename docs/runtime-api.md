@@ -25,8 +25,8 @@ grants Action execution, and the admin surface can mint PATs across tenants.
 
 This surface exists on its own prefix, answers catalog facts only, and is **off unless enabled**:
 
-| `OOMOL_CONNECT_CATALOG_READ` | Behaviour                                                              |
-| ---------------------------- | ---------------------------------------------------------------------- |
+| `OOMOL_CONNECT_CATALOG_READ` | Behaviour                                                               |
+| ---------------------------- | ----------------------------------------------------------------------- |
 | unset / `off`                | Routes are not registered at all (404). Upstream-compatible by default. |
 | `public`                     | Anonymous reads. Choose only when the catalog may be public.            |
 | `service`                    | Requires `Authorization: Bearer $OOMOL_CONNECT_CATALOG_READ_TOKEN`.     |
@@ -35,12 +35,12 @@ An unrecognized value, or `service` without a token, fails at startup rather tha
 dedicated token opens this surface and nothing else: the admin and runtime tokens do **not** work
 here, and this token does not work on any other surface.
 
-| Endpoint                                          | Returns                                                                                  |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Endpoint                                          | Returns                                                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `GET /api/catalog/providers`                      | `{providers:[{service, displayName, categories, authTypes, actionCount}]}`                |
-| `GET /api/catalog/providers/:service`             | One provider summary; `404 unknown_provider` when unknown.                               |
+| `GET /api/catalog/providers/:service`             | One provider summary; `404 unknown_provider` when unknown.                                |
 | `GET /api/catalog/coverage?provider=&operations=` | `{provider, operations:[{operation, covered, actionCount, executableActionCount}], gaps}` |
-| `GET /api/catalog/actions/:actionId`              | `{actionId, provider, operationType, executable}`; `404 unknown_action` when unknown.    |
+| `GET /api/catalog/actions/:actionId`              | `{actionId, provider, operationType, executable}`; `404 unknown_action` when unknown.     |
 
 `covered` is `executableActionCount > 0`, identical to `/api/tenant/catalog-coverage` — both call the
 same calculation. An unknown provider is `404`, never an all-zero report: "no such system" and "that
@@ -48,7 +48,7 @@ system has no actions of that class" have different repairs.
 
 The surface is read-only (every write verb answers `405`) and carries **catalog facts only**. It never
 returns connections, tenants, identities, PATs, run records, OAuth configuration, or credentials —
-which is also why its answer cannot differ per caller. Policy ("may *this token* run this action")
+which is also why its answer cannot differ per caller. Policy ("may _this token_ run this action")
 stays on `/api/tenant/scope-explain`; the catalog plane answers only "does the catalog have it".
 
 When runtime authentication is configured, `/v1/*` and `/mcp` callers should send a bootstrap token,
@@ -140,6 +140,7 @@ x-oo-connector-actor-sub: <user-sub>
 
   Compare that issuer with your identity provider's before treating a deployment-wide
   `actor_unregistered` as a user problem.
+
 - Requests execute inside the actor's tenant and only see that tenant's connections; run records
   carry both the service token and the acting tenant for audit.
 - `SERVICE_OBO` gates the whole mechanism: `off` (default) rejects every service PAT, `allow-all`
@@ -168,13 +169,13 @@ curl -s -H "authorization: Bearer $SERVICE_PAT" \
 | Status | `error.code`           | Who fixes it                                                |
 | ------ | ---------------------- | ----------------------------------------------------------- |
 | 200    | —                      | Ready: this token can act for this actor.                   |
-| 403    | `not_a_service_token`  | The caller: this endpoint answers for service tokens only.   |
+| 403    | `not_a_service_token`  | The caller: this endpoint answers for service tokens only.  |
 | 401    | `actor_header_missing` | The caller: send `x-oo-connector-actor-sub`.                |
 | 401    | `obo_disabled`         | The operator: enable `SERVICE_OBO` on the deployment.       |
 | 401    | `actor_unregistered`   | The user: sign in to this deployment once, then retry.      |
 | 401    | `actor_disabled`       | The operator: re-enable the account.                        |
 | 401    | `consent_missing`      | The user/operator: grant this service the tenant's consent. |
-| 404    | `tenancy_disabled`     | The deployment runs `TENANCY=off`; there is no identity.     |
+| 404    | `tenancy_disabled`     | The deployment runs `TENANCY=off`; there is no identity.    |
 
 The preflight and the authorization path share one implementation, so a `200` here is the same fact
 `/v1/*` would compute — it can never be more permissive than the real call.

@@ -382,7 +382,12 @@ describe("ActionPolicyService", () => {
 });
 
 describe("Operation scopes (scoped-pat-grants D6)", () => {
-  const readAction: ActionDefinition = { ...action, id: "github.list_issues", name: "list_issues", operationType: "read" };
+  const readAction: ActionDefinition = {
+    ...action,
+    id: "github.list_issues",
+    name: "list_issues",
+    operationType: "read",
+  };
   const otherProvider: ActionDefinition = { ...action, id: "kingdee.create_bill", service: "kingdee" };
 
   function tokenSnapshot(allowedOperations: { provider: string; operationType: "read" | "write" | "destructive" }[]) {

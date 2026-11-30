@@ -34,10 +34,10 @@
 
 ## 上游文件触碰（upstream-touched）
 
-| 文件 | 性质 | 必要性 |
-| --- | --- | --- |
-| `web/src/style.css` | 上游文件，fork 已追加段落 | 运行记录卡样式为纯追加 |
-| `web/src/locales/*.json` | 上游文件，fork 已追加键 | 卡片文案新键为纯追加（六语言全配） |
+| 文件                     | 性质                      | 必要性                             |
+| ------------------------ | ------------------------- | ---------------------------------- |
+| `web/src/style.css`      | 上游文件，fork 已追加段落 | 运行记录卡样式为纯追加             |
+| `web/src/locales/*.json` | 上游文件，fork 已追加键   | 卡片文案新键为纯追加（六语言全配） |
 
 fork 专有文件承载逻辑：`src/server/tenancy/tenant-routes.ts`（新路由）、`src/server/tenancy/`（PAT 名映射 helper 若独立）、`web/src/user/user-page.tsx`（卡片）、`web/src/user/tenant-api.ts`（客户端调用）。store 层 `RunLogListInput.tenantId` 已存在，**零上游 store 触碰**。
 

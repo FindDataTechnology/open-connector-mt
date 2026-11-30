@@ -1,6 +1,7 @@
 # tenant-console Specification
 
 ## Purpose
+
 console 的用户面板（独立壳层 + 连接全生命周期 + PAT 管理）与 zh-CN/en 双语机制；`TENANCY=off` 下 console 保持上游 admin 面孔。
 
 ## Requirements

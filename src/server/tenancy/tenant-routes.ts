@@ -7,6 +7,7 @@ import type { RuntimeTokenService } from "../storage/runtime-token-service.ts";
 import type { ITenantStore } from "../storage/tenant-store.ts";
 import type { TenancyConfig } from "./constants.ts";
 import type { TenantAuthHooks } from "./tenant-auth.ts";
+import type { ServiceOboDenial } from "./tenant-auth.ts";
 import type { Context } from "hono";
 
 /**
@@ -22,11 +23,10 @@ import { Hono } from "hono";
 import { deleteCookie, setCookie } from "hono/cookie";
 import { hasAdminBearer, readRuntimeGrant, readTenantPrincipal } from "../api/auth.ts";
 import { jsonError, readJsonBody } from "../api/http-utils.ts";
-import { coverageOf, parseCoverageOperations } from "../catalog-coverage.ts";
 import { policyRequestMaxBytes, readTokenPolicy } from "../api/policy-input.ts";
+import { coverageOf, parseCoverageOperations } from "../catalog-coverage.ts";
 import { BOOTSTRAP_TENANT_ID, PLATFORM_TENANT_ID } from "./constants.ts";
 import { currentStoreTenant, runWithTenant } from "./request-context.ts";
-import type { ServiceOboDenial } from "./tenant-auth.ts";
 import { readSessionCookieName } from "./tenant-auth.ts";
 
 const oidcStateCookie = "oomol_connect_oidc_pending";

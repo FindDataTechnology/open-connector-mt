@@ -71,7 +71,10 @@ function readAllowedOperations(value: unknown): OperationScope[] {
     if (Buffer.byteLength(provider, "utf8") > policyRuleMaxBytes) {
       throw invalidInput(`allowedOperations provider ids must not exceed ${policyRuleMaxBytes} UTF-8 bytes.`);
     }
-    if (typeof entry.operationType !== "string" || !(operationTypes as readonly string[]).includes(entry.operationType)) {
+    if (
+      typeof entry.operationType !== "string" ||
+      !(operationTypes as readonly string[]).includes(entry.operationType)
+    ) {
       throw invalidInput(`allowedOperations operationType must be one of: ${operationTypes.join(",")}.`);
     }
     const operationType = entry.operationType as (typeof operationTypes)[number];

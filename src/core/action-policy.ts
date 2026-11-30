@@ -348,7 +348,11 @@ function immutablePolicyRules(rules: PolicyRules): PolicyRules {
   return Object.freeze(immutable);
 }
 
-function compileLayer(source: PolicySource, rules: PolicyRules, operations: readonly OperationScope[] = []): CompiledLayer {
+function compileLayer(
+  source: PolicySource,
+  rules: PolicyRules,
+  operations: readonly OperationScope[] = [],
+): CompiledLayer {
   return {
     source,
     allowedActions: rules.allowedActions.map(compileActionRule),

@@ -1,6 +1,7 @@
 # provider-onboarding Specification
 
 ## Purpose
+
 TBD - created by archiving change add-supply-chain-provider-onboarding. Update Purpose after archive.
 
 ## Requirements

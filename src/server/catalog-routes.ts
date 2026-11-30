@@ -132,10 +132,7 @@ export function registerCatalogRoutes(app: Hono, options: CatalogRoutesOptions):
   // the status directly while keeping the same `{error:{code,message}}` shape.
   for (const method of ["post", "put", "patch", "delete"] as const) {
     app[method]("/api/catalog/*", (context) =>
-      context.json(
-        { error: { code: "method_not_allowed", message: "The catalog read surface is read-only." } },
-        405,
-      ),
+      context.json({ error: { code: "method_not_allowed", message: "The catalog read surface is read-only." } }, 405),
     );
   }
 }

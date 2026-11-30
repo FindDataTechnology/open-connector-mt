@@ -9,6 +9,7 @@ import type {
   RuntimeTokenSummary,
 } from "./model";
 import type { ThemeMode } from "./theme";
+import type { ProviderOption } from "./user/user-page";
 import type { ReactNode, SubmitEvent } from "react";
 
 import { useI18n, useLang, useTranslate } from "@embra/i18n/react";
@@ -45,7 +46,6 @@ import { InlineError, StatusDot } from "./shared-ui";
 import { useThemeMode } from "./theme";
 import { tenantApi } from "./user/tenant-api";
 import { useTenantConfig } from "./user/use-tenant-config";
-import type { ProviderOption } from "./user/user-page";
 import { UserPage } from "./user/user-page";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -402,7 +402,9 @@ export function UserPanelShell(props: { theme: ThemeMode; onThemeChange(theme: T
             iconUrl: p.iconUrl ?? null,
             homepageUrl: p.homepageUrl ?? null,
             categories: (p.categories ?? [])
-              .map((category) => (typeof category === "string" ? category : (category.displayName ?? category.id ?? "")))
+              .map((category) =>
+                typeof category === "string" ? category : (category.displayName ?? category.id ?? ""),
+              )
               .filter((category): category is string => category !== ""),
           })),
         );

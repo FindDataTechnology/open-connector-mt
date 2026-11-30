@@ -1,6 +1,7 @@
 # tenant-mcp Specification
 
 ## Purpose
+
 MCP 端点（上游 5 工具面）在多租户模式下的可见性与执行归属校验；`TENANCY=off` 下与上游行为一致。
 
 ## Requirements

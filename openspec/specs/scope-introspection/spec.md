@@ -1,6 +1,7 @@
 # scope-introspection Specification
 
 ## Purpose
+
 给消费侧一面只读镜子，回答两个它无法自行判断的问题：这次调用为什么被拒（该申请什么范围），以及某个 provider 在目录里到底覆盖不覆盖我声明的那几类操作——目录知识因此只留在连接器一侧，消费侧不必复制也不该复制目录。
 
 ## Requirements

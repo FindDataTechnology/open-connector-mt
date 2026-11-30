@@ -114,7 +114,10 @@ async function main(): Promise<void> {
   // from "nobody ever signed in". Nothing is logged when tenancy is off.
   const serviceIdentity = describeServiceIdentity(tenancy);
   if (serviceIdentity) {
-    logger.info({ tenancy: tenancy.mode, serviceObo: tenancy.serviceObo, issuer: tenancy.issuer ?? null }, serviceIdentity);
+    logger.info(
+      { tenancy: tenancy.mode, serviceObo: tenancy.serviceObo, issuer: tenancy.issuer ?? null },
+      serviceIdentity,
+    );
   }
 
   try {
