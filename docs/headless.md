@@ -163,32 +163,33 @@ and the installed npm package still contains all providers.
 
 ## Slim runtime package for local or embedded use
 
-The default npm runtime package ships every provider, which makes the unpacked
-package large. When a local or embedded deployment only needs a subset, build a
-trimmed package with the same command-line builder:
+The default npm runtime package ships every provider. For local or embedded
+deployments, build the package with the non-provider overhead removed while
+keeping the full provider catalog:
 
 ```sh
 npm run build:runtime:local
 ```
 
-This builds `dist/local-package` with a small preset containing the FindData
-connector providers (`alipay`, `file-service`, `inapp-notify`, `kingdee`,
-`openboxes`, `shopify_admin`, `unionpay`, `wechatpay`) plus common SaaS
-providers (`github`, `slack`, `feishu`, `feishu_app_bot`, `notion`, `shopify`,
-`gmail`), and omits provider-internal `.d.ts` files. The resulting package is
-about 6.9 MB on disk (403 files) versus about 126 MB / 7901 files for the full
-package, and the packed tarball is under 1 MB.
+This builds `dist/local-package` with **all providers preserved** (1574
+providers), but omits provider-internal `.d.ts` files and minifies the bundled
+catalog JSON files (updating index byte lengths so startup validation still
+passes). The resulting package is about 74.5 MB unpacked (9.1 MB tarball) versus
+about 110 MB unpacked (10.7 MB tarball) for the full-fidelity build. It does not
+bundle the upstream web console assets; the headless runtime is intended for
+embedding in the host's own dashboard or API surface.
 
-For a custom subset, pass a comma-separated provider list:
+Use `--providers` only when a deployment explicitly wants an on-demand subset:
 
 ```sh
-node scripts/build-runtime-package.ts --providers github,slack --omit-types --out dist/package-github-slack
+node scripts/build-runtime-package.ts --providers github,slack --omit-types --compact-catalog --out dist/package-github-slack
 npm pack ./dist/package-github-slack --pack-destination dist
 ```
 
-Only the selected providers' catalog JSON files, compiled executor directories,
-and lazy registry entries are included. Shared runtime code, migrations, and the
-public runtime API stay unchanged. Unknown provider IDs fail the build.
+With `--providers`, only the selected providers' catalog JSON files, compiled
+executor directories, and lazy registry entries are included. Shared runtime
+code, migrations, and the public runtime API stay unchanged. Unknown provider
+IDs fail the build.
 
 ## Documentation
 

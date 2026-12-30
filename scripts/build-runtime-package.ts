@@ -9,12 +9,14 @@ interface Options {
   output: string;
   providers: string[] | null;
   omitTypes: boolean;
+  compactCatalog: boolean;
 }
 
 function parseArgs(argv: string[]): Options {
   let output = join(root, "dist/package");
   let providers: string[] | null = null;
   let omitTypes = false;
+  let compactCatalog = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -32,6 +34,8 @@ function parseArgs(argv: string[]): Options {
       providers = parseProviders(arg.slice("--providers=".length));
     } else if (arg === "--omit-types") {
       omitTypes = true;
+    } else if (arg === "--compact-catalog") {
+      compactCatalog = true;
     } else if (arg === "--help" || arg === "-h") {
       printUsage();
       process.exit(0);
@@ -40,7 +44,7 @@ function parseArgs(argv: string[]): Options {
     }
   }
 
-  return { output, providers, omitTypes };
+  return { output, providers, omitTypes, compactCatalog };
 }
 
 function parseProviders(value: string): string[] {
@@ -66,6 +70,7 @@ Options:
                      Omit to build the full package with every provider.
   --out <dir>        Output directory relative to the repository root (default: dist/package).
   --omit-types       Drop provider-internal .d.ts files from the output package.
+  --compact-catalog  Minify bundled catalog JSON files and refresh index byte sizes.
   -h, --help         Show this help.
 
 Examples:
@@ -75,7 +80,7 @@ Examples:
 }
 
 const options = parseArgs(process.argv.slice(2));
-const { output, providers, omitTypes } = options;
+const { output, providers, omitTypes, compactCatalog } = options;
 
 await rm(output, { recursive: true, force: true });
 const compiled = spawnSync(
@@ -102,6 +107,10 @@ let includedProviders: string[] | "all" = "all";
 if (providers !== null) {
   includedProviders = providers;
   await pruneRuntimePackage({ output, assets, providers });
+}
+
+if (compactCatalog) {
+  await compactRuntimeCatalog(assets);
 }
 
 if (omitTypes) {
@@ -136,6 +145,33 @@ await writeFile(
 console.log(
   `Built headless package in ${output} (${includedProviders === "all" ? "all providers" : `${includedProviders.length} providers: ${includedProviders.join(", ")}`}). Run npm pack ${output} --pack-destination dist to create an installable tarball.`,
 );
+
+async function compactRuntimeCatalog(assets: string): Promise<void> {
+  const catalogDir = join(assets, "catalog/apps");
+  const indexFile = join(assets, "catalog/apps-index.json");
+  const index = JSON.parse(await readFile(indexFile, "utf8")) as {
+    version: number;
+    providers: Array<{ file: string; bytes: number }>;
+  };
+
+  const sizes = new Map<string, number>();
+  for (const entry of await readdir(catalogDir)) {
+    if (!entry.endsWith(".json")) continue;
+    const file = join(catalogDir, entry);
+    const content = JSON.stringify(JSON.parse(await readFile(file, "utf8")));
+    await writeFile(file, content);
+    sizes.set(entry, Buffer.byteLength(content));
+  }
+
+  for (const entry of index.providers) {
+    const bytes = sizes.get(entry.file);
+    if (bytes === undefined) {
+      throw new Error(`Catalog index references missing provider file ${entry.file}`);
+    }
+    entry.bytes = bytes;
+  }
+  await writeFile(indexFile, `${JSON.stringify(index)}\n`);
+}
 
 async function pruneRuntimePackage(options: { output: string; assets: string; providers: string[] }): Promise<void> {
   const { output, assets, providers } = options;

@@ -28,7 +28,7 @@
     "fix": "npm run lint:fix && npm run format:fix",
     "fix-check": "npm run fix && npm run typecheck",
     "build:runtime": "npm run generate:catalog && node scripts/build-runtime-package.ts",
-    "build:runtime:local": "npm run generate:catalog && node scripts/build-runtime-package.ts --providers alipay,file-service,inapp-notify,kingdee,openboxes,shopify_admin,unionpay,wechatpay,github,slack,feishu,feishu_app_bot,notion,shopify,gmail --omit-types --out dist/local-package",
+    "build:runtime:local": "npm run generate:catalog && node scripts/build-runtime-package.ts --omit-types --compact-catalog --out dist/local-package",
     "pack:runtime:local": "npm run build:runtime:local && npm pack ./dist/local-package --pack-destination dist"
   },
   "dependencies": {
