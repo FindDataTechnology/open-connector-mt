@@ -161,6 +161,35 @@ executor module and catalog entry, including authentication and action schemas.
 Shared runtime code and migrations remain included. The runtime API is unchanged,
 and the installed npm package still contains all providers.
 
+## Slim runtime package for local or embedded use
+
+The default npm runtime package ships every provider, which makes the unpacked
+package large. When a local or embedded deployment only needs a subset, build a
+trimmed package with the same command-line builder:
+
+```sh
+npm run build:runtime:local
+```
+
+This builds `dist/local-package` with a small preset containing the FindData
+connector providers (`alipay`, `file-service`, `inapp-notify`, `kingdee`,
+`openboxes`, `shopify_admin`, `unionpay`, `wechatpay`) plus common SaaS
+providers (`github`, `slack`, `feishu`, `feishu_app_bot`, `notion`, `shopify`,
+`gmail`), and omits provider-internal `.d.ts` files. The resulting package is
+about 6.9 MB on disk (403 files) versus about 126 MB / 7901 files for the full
+package, and the packed tarball is under 1 MB.
+
+For a custom subset, pass a comma-separated provider list:
+
+```sh
+node scripts/build-runtime-package.ts --providers github,slack --omit-types --out dist/package-github-slack
+npm pack ./dist/package-github-slack --pack-destination dist
+```
+
+Only the selected providers' catalog JSON files, compiled executor directories,
+and lazy registry entries are included. Shared runtime code, migrations, and the
+public runtime API stay unchanged. Unknown provider IDs fail the build.
+
 ## Documentation
 
 - [Runtime API and MCP](https://github.com/oomol-lab/open-connector/blob/main/docs/runtime-api.md)
