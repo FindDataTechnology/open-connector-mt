@@ -3,9 +3,12 @@ schema: spec-driven
 context: |
   Fork of oomol-lab/open-connector (Apache-2.0), pinned at upstream tag v1.8.0,
   evolved as the multi-tenant open-source edition "open-connector-mt" under
-  FindDataTechnology. Product lineage: 萬星 (Wanxing, constellation line) connector
-  platform; consumed by 壹座 (paas cells, per-user PAT + MCP mount), 谦面 (facet
-  agent services, service PAT + actor header), and 萬星 agents.
+  FindDataTechnology. Product lineage: FACET global versioned Connector Ability
+  (`connector`, contract `facet-connector-provider/1`); this repository is its
+  default `open-connector` provider/runtime, not a Wanxing-private capability.
+  Consumed by FACET/packs, 壹座 (paas cells, per-user PAT + MCP mount), 谦面
+  (facet agent services, service PAT + actor header), and 萬星 agents through
+  the Ability boundary.
   Tech stack: TypeScript ESM on Node (>=22.18 type stripping), Hono framework,
   node:sqlite default storage / PostgreSQL optional, React 19 + Vite console,
   vitest with shared .cases.ts store tests across SQLite/PG dialects.
